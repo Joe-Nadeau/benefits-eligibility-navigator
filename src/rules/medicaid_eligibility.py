@@ -74,9 +74,12 @@ def medicaid_eligibility(features):
         }
 
     # Check LaMOMS.
+    lamoms_limit = get_limit("lamoms")
+
     if (
         features["has_pregnant_member"]
-        and income <= get_limit("lamoms")
+        and lamoms_limit is not None
+        and income <= lamoms_limit
     ):
         return {
             "eligible": True,
