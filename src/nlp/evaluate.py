@@ -89,15 +89,25 @@ def print_report(counts, errors, cases):
         print(f"{e}")
     print(f"Showing {min(20, len(errors))} of {len(errors)} errors.")
 
+def get_extractor(name):
+    """Map a command-line name to an extractor function."""
+    if name == "none":
+        return extract_none
+    if name == "regex":
+        from src.nlp.regex_extractor import extract_fields
+        return extract_fields
+    raise ValueError(f"Unknown extractor: {name}")
+
+
 if __name__ == "__main__":
-    cases = load_cases("tests/data/extraction_cases.json")
-    print(len(cases))
-    #print(full_expected(cases[20]))
-    # print(values_match("rent_monthly", 950, 951))
-    # print(values_match("rent_monthly", 950, 960))
-    # print(values_match("receives_snap", True, None))
-    # print(values_match("household_size", None, None))
-    counts, errors = evaluate(cases, extract_none)
-    # print(counts["household_size"])
-    # print(f"Length of errors: {len(errors)}")
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Score an extractor on the labeled cases.")
+    parser.add_argument("--extractor", choices=["none", "regex"], default="none")
+    parser.add_argument("--cases", default="tests/data/extraction_cases.json")
+    args = parser.parse_args()
+
+    cases = load_cases(args.cases)
+    print(f"Extractor: {args.extractor} | cases: {len(cases)} ({args.cases})")
+    counts, errors = evaluate(cases, get_extractor(args.extractor))
     print_report(counts, errors, cases)
