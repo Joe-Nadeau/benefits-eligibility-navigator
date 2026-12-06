@@ -12,7 +12,7 @@ if src_path not in sys.path:
     sys.path.append(src_path)
 
 # Now Python can see 'rules' sitting inside 'src'
-import rules
+import src.rules as rules
 
 test_cases = [
     {
