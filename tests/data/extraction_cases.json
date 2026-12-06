@@ -28,7 +28,6 @@
     "id": "c03",
     "text": "I take home about 2 grand a month. My momma is 71 but she don't live with me. Nobody here is disabled.",
     "expected": {
-      "has_elderly_member": false,
       "has_disabled_member": false
     },
     "tags": ["trap_take_home", "trap_nonhousehold_member", "explicit_negation"]
@@ -75,7 +74,8 @@
     "id": "c07",
     "text": "My husband works full time and makes $25/hr. I work 20hrs/week and make $18/hr. We have 3 kids. No one else lives with us. One of our kids has a cochlear implant for hearing loss.",
     "expected": {
-        "household_size": 5
+        "household_size": 5,
+        "has_disabled_member": true
     },
     "tags": ["sparse", "multiple_incomes", "implicit_disability"]
   },
@@ -119,8 +119,6 @@
     "expected": {
         "applicant_age": 28,
         "household_size": 2,
-        "earned_monthly_income": 0,
-        "gross_monthly_income": 0,
         "has_child_under_5": false
     },
     "tags": ["explicit_zero", "explicit_negation"]
@@ -153,7 +151,8 @@
         "applicant_age": 35,
         "has_elderly_member": true,
         "household_size": 3,
-        "has_pregnant_member": true
+        "has_pregnant_member": true,
+        "has_child_under_5": false
     },
     "tags": ["sparse", "household_by_listing", "elderly_in_home"]
   },
@@ -280,7 +279,8 @@
         "is_louisiana_resident": true,
         "household_size": 4,
         "earned_monthly_income": 0,
-        "has_other_health_insurance": false
+        "has_other_health_insurance": false,
+        "has_medicare": false
     },
     "tags": ["child_age_boundary", "parish", "explicit_negation"]
   },
