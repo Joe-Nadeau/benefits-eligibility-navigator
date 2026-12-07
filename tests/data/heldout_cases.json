@@ -1,0 +1,129 @@
+[
+  {
+    "id": "c01",
+    "text": "I need to see if my family qualifies for any other assistance. We live in Lafayette. There are 7 of us in our household including me, my husband and our 5 kids, ages 2, 4, 6, 9, 11. I make $1,900 a month. My husband isn't working right now. We pay $1250 a month in rent and about $300 for utilities.",
+    "expected": {
+      "household_size": 7,
+      "earned_monthly_income": 1900,
+      "gross_monthly_income": 1900,
+      "rent_monthly": 1250,
+      "utilities_monthly": 300,
+      "has_child_under_5": true
+    },
+    "tags": ["rich", "household_by_listing"]
+  },
+  {
+    "id": "c02",
+    "text": "I'm a single mom, I'm 24 and pregnant. My other kids are 2 and 4. I have a roommate who shares the rent with me. We pay 1200 a month.",
+    "expected": {
+      "applicant_age": 24,
+      "has_pregnant_member": true,
+      "has_child_under_5": true,
+      "household_size": 3
+    },
+    "tags": ["household_by_listing", "sparse", "trap_nonhousehold_member"]
+  },
+  {
+    "id": "c03",
+    "text": "I take home about 1 grand a month. My dad is 71 but he don't live with me. My husband gets disability.",
+    "expected": {
+      "has_disabled_member": true
+    },
+    "tags": ["trap_take_home", "trap_nonhousehold_member"]
+  },
+  {
+    "id": "c04",
+    "text": "I'm a 46 year old disabled Veteran. I get $900 a month from the VA. Currently living in a low income housing. I pay 500 in rent. It's just me.",
+    "expected": {
+      "gross_monthly_income": 900,
+      "applicant_age": 46,
+      "has_disabled_member": true,
+      "rent_monthly": 500,
+      "household_size": 1
+    },
+    "tags": ["sparse", "unearned_income", "self_disabled", "household_by_listing"]
+  },
+  {
+    "id": "c05",
+    "text": "I'm a single mom with 3 kids (ages 2, 6, 9). I make about 28k a year. My rent is $750 a month and I pay around $250 a month in utilities. I receive SNAP benefits.",
+    "expected": {
+        "has_child_under_5": true,
+        "receives_snap": true,
+        "rent_monthly": 750,
+        "utilities_monthly": 250,
+        "household_size": 4,
+        "earned_monthly_income": 2333,
+        "gross_monthly_income": 2333
+    },
+    "tags": ["annual_income", "household_by_listing"]
+  },
+  {
+    "id": "c06",
+    "text": "I'm 21 and pregnant. I live in Opelousas. I make $15.75/hr, 40hrs per week. No other kids. I rent a room in my parents house for $250/month.",
+    "expected": {
+        "applicant_age": 21,
+        "has_child_under_5": false,
+        "has_pregnant_member": true,
+        "is_louisiana_resident": true,
+        "rent_monthly": 250,
+        "earned_monthly_income": 2728,
+        "gross_monthly_income": 2728
+    },
+    "tags": ["hourly_income", "city_implies_state"]
+  },
+  {
+    "id": "c07",
+    "text": "My wife works part time and makes $25/hr. I work 40hrs/week and make $27/hr. We have 2 kids. No one else lives with us. One of our kids receives dissability.",
+    "expected": {
+        "household_size": 4,
+        "has_disabled_member": true
+    },
+    "tags": ["sparse", "multiple_incomes"]
+  },
+  {
+    "id": "c08",
+    "text": "I'm a single dad. I'm not working right now, so I get about $800 a month in unemployment. My son and I live with my father who is 69. We are receiving snap benefits.",
+    "expected": {
+        "earned_monthly_income": 0,
+        "receives_snap": true,
+        "has_elderly_member": true,
+        "household_size": 3
+    },
+    "tags": ["unearned_income", "household_by_listing", "sparse"]
+  },
+  {
+    "id": "c09",
+    "text": "I'm a 56 year old man. I live with my elderly mother. She's 80. I have 3 chihuahas. I make $750 every two weeks. My mom receives social security. Am I eligible for any benefits?",
+    "expected": {
+        "applicant_age": 56,
+        "has_elderly_member": true,
+        "household_size": 2,
+        "earned_monthly_income": 1624,
+        "has_child_under_5": false
+    },
+    "tags": ["mixed_income", "pay_frequency", "pets_not_household", "elderly_in_home"]
+  },
+  {
+    "id": "c10",
+    "text": "I am 73 y/o, no kids and make a little over nineteen hundred a month. I don't live with anyone else.",
+    "expected": {
+        "has_elderly_member": true,
+        "applicant_age": 73,
+        "household_size": 1,
+        "has_child_under_5": false,
+        "earned_monthly_income": 1900,
+        "gross_monthly_income": 1900
+    },
+    "tags": ["elderly_in_home", "informal_number", "explicit_negation", "sparse"]
+  },
+  {
+    "id": "c11",
+    "text": "I just lost my job, so I don't have any money coming in right now. I'm 26 y/o and I live with my husband. We have 1 kid under 5.",
+    "expected": {
+        "applicant_age": 26,
+        "household_size": 3,
+        "has_child_under_5": true
+    },
+    "tags": ["household_by_listing", "trap_partial_zero"]
+  }
+]
