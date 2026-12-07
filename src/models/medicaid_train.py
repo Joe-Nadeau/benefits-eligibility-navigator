@@ -10,6 +10,7 @@ from sklearn.metrics import classification_report
 from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, FunctionTransformer
+from src.preprocessing.preprocessing import makefloat64
 
 NUMERIC_FEATURES = ["household_size", "gross_monthly_income", "applicant_age"]
 BOOLEAN_FEATURES = [
@@ -21,10 +22,6 @@ BOOLEAN_FEATURES = [
 MEDICAID_FEATURES = NUMERIC_FEATURES + BOOLEAN_FEATURES
 LABEL = "medicaid_eligible"
 SEED = 0
-
-
-def makefloat64(num):
-    return num.astype("float64")
 
 to_float = FunctionTransformer(makefloat64)
 
