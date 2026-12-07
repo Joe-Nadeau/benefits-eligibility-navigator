@@ -66,7 +66,7 @@ def load_xy(features_csv, labels_csv, feature_cols, label_col="snap_eligible"):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     data_path = args[0] if args else "data/la_households_synthetic.csv"
-    out_path = args[1] if len(args) > 1 else "data/labels/snap_labels.csv"
+    out_path = args[1] if len(args) > 1 else "data/labels/snap_labels_copy.csv"
     labels = generate_snap_labels(pd.read_csv(data_path),
                                   bbce="--bbce" in sys.argv,
                                   include_reasons="--reasons" in sys.argv)

@@ -23,8 +23,8 @@ from sklearn.metrics import classification_report
 from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, FunctionTransformer
-
-from ..rules import derive_net_monthly_income
+from src.preprocessing.preprocessing import makefloat64
+from src.rules import derive_net_monthly_income
 
 NUMERIC_FEATURES = ["household_size", "gross_monthly_income", "net_monthly_income"]
 BOOLEAN_FEATURES = ["has_elderly_member", "has_disabled_member"]
@@ -32,13 +32,10 @@ SNAP_FEATURES = NUMERIC_FEATURES + BOOLEAN_FEATURES
 LABEL = "snap_eligible"
 SEED = 0
 
-
-def makefloat64(num):
-    return num.astype("float64")
-
 to_float = FunctionTransformer(makefloat64)
 
 def create_snap_preprocessor():
+    """Create a preprocessor that handles null values"""
     numeric = Pipeline([
         ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
         ("scaler", StandardScaler()),
@@ -51,8 +48,9 @@ def create_snap_preprocessor():
         ("boolean", boolean, BOOLEAN_FEATURES),
     ])
 
+
 def create_snap_preprocessor_null():
-    """Create a preprocessor that allows nulls to pass through"""
+    """Create a preprocessor that allows null values to pass through"""
     return ColumnTransformer([
         ("num", "passthrough", NUMERIC_FEATURES),
         ("bool", to_float, BOOLEAN_FEATURES),   # True/False/NaN -> 1.0/0.0/NaN
@@ -60,7 +58,7 @@ def create_snap_preprocessor_null():
 
 
 def load_features(path):
-    """Read a household file and add the derived net income column."""
+    """Read a household file and add the derived net income column"""
     df = pd.read_csv(path)
     df["net_monthly_income"] = derive_net_monthly_income(df)
     return df
@@ -91,7 +89,7 @@ def make_pipeline(name, model):
 
 
 def predict_one(pipeline, household):
-    """Score one raw household dict (needs the columns derive_net_monthly_income uses)."""
+    """Score one raw household dict"""
     row = pd.DataFrame([household])
     row["net_monthly_income"] = derive_net_monthly_income(row)
     p = float(pipeline.predict_proba(row[SNAP_FEATURES])[0, 1])
