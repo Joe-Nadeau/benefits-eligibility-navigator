@@ -96,6 +96,9 @@ def get_extractor(name):
     if name == "regex":
         from src.nlp.regex_extractor import extract_fields
         return extract_fields
+    if name == "llm":
+        from src.nlp.llm_extractor import extract_fields
+        return extract_fields
     raise ValueError(f"Unknown extractor: {name}")
 
 
@@ -103,7 +106,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Score an extractor on the labeled cases.")
-    parser.add_argument("--extractor", choices=["none", "regex"], default="none")
+    parser.add_argument("--extractor", choices=["none", "regex", "llm"], default="none")
     parser.add_argument("--cases", default="tests/data/extraction_cases.json")
     args = parser.parse_args()
 

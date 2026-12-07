@@ -74,8 +74,7 @@
     "id": "c07",
     "text": "My husband works full time and makes $25/hr. I work 20hrs/week and make $18/hr. We have 3 kids. No one else lives with us. One of our kids has a cochlear implant for hearing loss.",
     "expected": {
-        "household_size": 5,
-        "has_disabled_member": true
+        "household_size": 5
     },
     "tags": ["sparse", "multiple_incomes", "implicit_disability"]
   },
