@@ -62,3 +62,9 @@ def test_llm_failure_falls_back_to_regex(monkeypatch):
     result = pipeline.screen("I'm 30 and I make $1,900 a month.", extractor="llm")
     assert result["extractor"] == "regex (fallback)"
     assert result["fields"]["applicant_age"] == 30
+
+def test_single_kid_counts_toward_household_size():
+    from src.nlp.regex_extractor import extract_fields
+    text = ("I'm a 27 y/o single mom living in Baton Rouge. I have one kid (4 years old). "
+            "I make about 2000 a month and our rent is 1200.")
+    assert extract_fields(text)["household_size"] == 2

@@ -314,7 +314,7 @@ def _household_size(t):
     if partner and not single:
         size += 1
     n_kids = None
-    km = re.search(rf"(?:father|mother|mom|dad|parent) of {COUNT}|{COUNT} (?:kids|children)|(?:have|got) {COUNT} kids", t)
+    km = re.search(rf"(?:father|mother|mom|dad|parent) of {COUNT}|{COUNT} (?:kids?|child(?:ren)?)|(?:have|got) {COUNT} kids?", t)
     if km:
         n_kids = _count(next(g for g in km.groups() if g))
     elif re.search(r"\bother kid\b|\bour \d+ year old child\b", t):
