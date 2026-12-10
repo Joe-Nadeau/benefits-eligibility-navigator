@@ -1,14 +1,17 @@
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
+import logging
 
 from fastapi import FastAPI, HTTPException
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from src.rules.snap_eligibility import snap_eligibility
 
-app = FastAPI(title="SNAP Income Screening Demo")
+app = FastAPI(title="Benefits Eligibility Navigator")
+logger = logging.getLogger(__name__)
 Money = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]
 
 
@@ -55,3 +58,22 @@ def estimate(household: Household):
         "reason": result["reason"],
         "net_monthly_income": str(net),
     }
+
+
+class Description(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    extractor: Literal["regex", "llm"] = "regex"
+
+
+@app.post("/api/screen")
+def screen_description(request: Description):
+    if not request.text.strip():
+        raise HTTPException(422, "Enter a household description.")
+    try:
+        # Lazy import keeps the existing manual form available if models fail.
+        from src.pipeline import screen
+        return jsonable_encoder(screen(request.text.strip(), extractor=request.extractor))
+    except Exception as error:
+        # Do not log descriptions or exception messages containing household data.
+        logger.error("Screening pipeline failed: %s", type(error).__name__)
+        raise HTTPException(503, "Text screening is unavailable. You can enter the household details manually.") from None

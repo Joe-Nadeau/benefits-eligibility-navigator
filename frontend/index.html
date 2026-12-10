@@ -3,83 +3,190 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Louisiana SNAP income screening demo</title>
+  <title>Louisiana Benefits Eligibility Navigator</title>
   <style>
-    body { font: 1rem/1.5 system-ui, sans-serif; color: #172d2a; background: #f3f7f5; }
-    main { max-width: 38rem; margin: 2rem auto; padding: 1.5rem; background: white; border-radius: 1rem; }
+    * { box-sizing: border-box; }
+    body { font: 1rem/1.5 system-ui, sans-serif; color: #172d2a; background: #f3f7f5; margin: 0; }
+    main { max-width: 48rem; margin: 1.5rem auto; padding: 1.25rem; }
+    section { background: white; border-radius: .8rem; padding: 1.25rem; margin: 1rem 0; border: 1px solid #d9e7e1; }
+    h1,h2,h3 { line-height: 1.2; }
+    h2 { margin-top: 0; }
     form { display: grid; gap: 1rem; }
-    label { display: block; }
-    input[type=number] { display: block; width: min(100%, 18rem); font: inherit; padding: .35rem; }
+    label { display: block; font-weight: 600; }
+    input, select, textarea { display: block; width: 100%; font: inherit; padding: .5rem; border: 1px solid #7c9890; border-radius: .35rem; margin-top: .25rem; }
+    textarea { min-height: 8rem; resize: vertical; }
     button { justify-self: start; font: inherit; padding: .65rem 1rem; background: #14584b; color: white; border: 0; border-radius: .4rem; cursor: pointer; }
-    #result { white-space: pre-line; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .secondary { background: #e4eee9; color: #173e35; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
+    .program { border: 1px solid #d9e7e1; border-radius: .5rem; padding: .75rem; }
+    .program h3 { margin: 0 0 .5rem; }
+    .muted { color: #46645d; font-size: .9rem; }
+    #result, #extract-status { white-space: pre-line; }
+    :focus-visible { outline: 3px solid #186d91; outline-offset: 2px; }
   </style>
 </head>
 <body>
 <main>
-  <h1>Louisiana SNAP income screening demo</h1>
-  <p>Try this classroom demo with sample household details. The estimate uses a simplified income screen. Louisiana makes the official eligibility decision.</p>
-  <form id="screening">
-    <label>People in your household
-      <input name="household_size" type="number" min="1" step="1" required>
-    </label>
-    <label>Total monthly household income before deductions ($)
-      <input name="gross_monthly_income" type="number" min="0" step=".01" required>
-    </label>
-    <label>Monthly income from work, included in the total above ($)
-      <input name="earned_monthly_income" type="number" min="0" step=".01" required>
-    </label>
-    <label>Monthly rent ($)
-      <input name="rent_monthly" type="number" min="0" step=".01" required>
-    </label>
-    <label><input name="has_elderly_member" type="checkbox"> Someone in the household is 60 or older</label>
-    <label><input name="has_disabled_member" type="checkbox"> Someone in the household has a qualifying disability</label>
-    <button>Check my estimate</button>
-  </form>
-  <p id="result" role="status"></p>
-  <p>This demo covers the regular income screen and uses rent for shelter costs. Other deductions and eligibility pathways may affect your case.</p>
+  <h1>Louisiana Benefits Eligibility Navigator</h1>
+  <p>Describe a sample household to explore potential benefits. Review the extracted details before running the SNAP income screen.</p>
+  <p class="muted">Classroom demonstration only. Do not enter real names, addresses, or other sensitive information. Results are estimates, not official eligibility decisions.</p>
+  <section aria-labelledby="describe-title">
+    <h2 id="describe-title">1. Describe your household</h2>
+    <form id="description-form">
+      <label for="description">Household situation</label>
+      <textarea id="description" required maxlength="4000" placeholder="Example: I live alone in Baton Rouge and earn $1,200 per month."></textarea>
+      <button type="button" class="secondary" id="example">Use sample household</button>
+      <label>Extraction method
+        <select id="extractor">
+          <option value="regex">Offline baseline (reliable demo)</option>
+          <option value="llm">AI extraction (may send sample text to external AI service)</option>
+        </select>
+      </label>
+      <button type="submit">Analyze and pre-fill form</button>
+    </form>
+    <p id="extract-status" role="status"></p>
+    <div id="predictions" class="grid" aria-live="polite"></div>
+    <p class="muted">Model results above, when available, use the original description. Edits to the form below do not update those predictions.</p>
+  </section>
+  <section aria-labelledby="review-title">
+    <h2 id="review-title">2. Review or enter household details</h2>
+    <form id="screening">
+      <div class="grid">
+        <label>People in your household
+          <input name="household_size" type="number" min="1" step="1" required>
+        </label>
+        <label>Total monthly household income ($)
+          <input name="gross_monthly_income" type="number" min="0" step=".01" required>
+        </label>
+        <label>Monthly income from work, included above ($)
+          <input name="earned_monthly_income" type="number" min="0" step=".01" required>
+        </label>
+        <label>Monthly rent or mortgage ($)
+          <input name="rent_monthly" type="number" min="0" step=".01" required>
+        </label>
+        <label>Someone is 60 or older
+          <select name="has_elderly_member" required><option value="">Choose yes or no</option><option value="true">Yes</option><option value="false">No</option></select>
+        </label>
+        <label>Someone has a qualifying disability
+          <select name="has_disabled_member" required><option value="">Choose yes or no</option><option value="true">Yes</option><option value="false">No</option></select>
+        </label>
+      </div>
+      <button>Check SNAP income screen</button>
+    </form>
+    <p id="result" role="status"></p>
+    <p class="muted">This separate rules-based screen covers regular income criteria and uses rent for shelter costs. It does not calculate benefits or account for all deductions and pathways.</p>
+  </section>
 </main>
 <script>
+  const descriptionForm = document.querySelector('#description-form');
+  const description = document.querySelector('#description');
+  const extractor = document.querySelector('#extractor');
+  const extractStatus = document.querySelector('#extract-status');
+  const predictions = document.querySelector('#predictions');
   const form = document.querySelector('#screening');
   const result = document.querySelector('#result');
-  const button = form.querySelector('button');
+  const example = "I am 30 years old and live alone in Baton Rouge. I earn $1200 per month from work. My rent is $600 per month. No one is disabled.";
+  const names = ['household_size', 'gross_monthly_income', 'earned_monthly_income', 'rent_monthly', 'has_elderly_member', 'has_disabled_member'];
+  const labels = {household_size:'household size', gross_monthly_income:'total income', earned_monthly_income:'work income', rent_monthly:'rent', has_elderly_member:'age 60+ flag', has_disabled_member:'disability flag'};
+  let analyzing = false;
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (window.location.protocol === 'file:') {
-      result.textContent = 'Start the FastAPI server and open http://127.0.0.1:8000 to run the estimate.';
-      return;
-    }
-    const fields = new FormData(form);
-    const payload = Object.fromEntries(fields);
-    payload.household_size = Number(fields.get('household_size'));
-    payload.has_elderly_member = fields.has('has_elderly_member');
-    payload.has_disabled_member = fields.has('has_disabled_member');
-    result.textContent = 'Checking your estimate…';
-    button.disabled = true;
-
+  async function post(path, payload, timeout = 15000) {
+    if (location.protocol === 'file:') throw new Error('Start FastAPI and open http://127.0.0.1:8000.');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
     try {
-      const response = await fetch('/api/estimate/snap', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(payload),
+      const response = await fetch(path, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload), signal: controller.signal
       });
       if (!response.headers.get('content-type')?.includes('application/json')) {
-        result.textContent = 'This page could not reach the SNAP API. Open the form from the FastAPI server.';
-        return;
+        throw new Error('The API did not return JSON. Open the form from the FastAPI server.');
       }
       const data = await response.json();
       if (!response.ok) {
-        result.textContent = typeof data.detail === 'string'
-          ? data.detail : 'Check your entries and try again.';
-        return;
+        if (typeof data.detail === 'string') throw new Error(data.detail);
+        if (response.status === 422 && Array.isArray(data.detail)) {
+          throw new Error(data.detail.map(e => (labels[e.loc?.at(-1)] || e.loc?.at(-1) || 'Input') + ': ' + e.msg).join('\n'));
+        }
+        throw new Error(response.status >= 500 ? 'The service is temporarily unavailable.' : 'Check the inputs and try again.');
       }
+      return data;
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('The request timed out. Try the offline method or enter details manually.');
+      if (error instanceof TypeError) throw new Error('Unable to reach the API. Check that FastAPI is running.');
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
+  function clearPredictions() {
+    predictions.replaceChildren();
+    extractStatus.textContent = '';
+  }
+  description.addEventListener('input', clearPredictions);
+  extractor.addEventListener('change', clearPredictions);
+  form.addEventListener('input', () => { result.textContent = ''; });
+  document.querySelector('#example').addEventListener('click', () => {
+    description.value = example;
+    clearPredictions();
+  });
+  descriptionForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (analyzing) return;
+    analyzing = true;
+    const controls = [...descriptionForm.querySelectorAll('button, textarea, select'), ...form.querySelectorAll('button, input, select')];
+    controls.forEach(c => c.disabled = true);
+    const method = extractor.value;
+    predictions.replaceChildren();
+    extractStatus.textContent = 'Analyzing household…';
+    result.textContent = '';
+    try {
+      const data = await post('/api/screen', {text: description.value, extractor: method}, method === 'llm' ? 90000 : 15000);
+      if (!data.fields || !data.programs || typeof data.extractor !== 'string') throw new Error('Unexpected screening response.');
+      const missing = [];
+      for (const name of names) {
+        const value = data.fields[name];
+        const input = form.elements.namedItem(name);
+        input.value = value == null ? '' : String(value);
+        if (input.value === '') missing.push(labels[name]);
+      }
+      extractStatus.textContent = 'Method: ' + data.extractor + '. Review the pre-filled form.' + (missing.length ? '\nPlease complete: ' + missing.join(', ') + '.' : '');
+      for (const name of ['snap','medicaid','wic']) {
+        const outcome = data.programs[name];
+        const card = document.createElement('div');
+        card.className = 'program';
+        const title = document.createElement('h3');
+        title.textContent = name.toUpperCase();
+        const text = document.createElement('p');
+        if (outcome?.status === 'predicted' && typeof outcome.eligible === 'boolean' && Number.isFinite(outcome.probability) && outcome.probability >= 0 && outcome.probability <= 1) {
+          text.textContent = (outcome.eligible ? 'Likely eligible' : 'Likely not eligible') + ' — model score: ' + (outcome.probability * 100).toFixed(1) + '%';
+        } else if (outcome?.status === 'needs_input' && Array.isArray(outcome.missing)) {
+          text.textContent = 'More information needed: ' + outcome.missing.map(n => labels[n] || n.replaceAll('_',' ')).join(', ');
+        } else { text.textContent = 'Prediction unavailable.'; }
+        card.append(title, text); predictions.append(card);
+      }
+    } catch (error) { extractStatus.textContent = error.message + '\nThe manual SNAP form remains available.'; }
+    finally { controls.forEach(c => c.disabled = false); analyzing = false; }
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const payload = Object.fromEntries(fields);
+    payload.household_size = Number(fields.get('household_size'));
+    for (const flag of ['has_elderly_member','has_disabled_member']) payload[flag] = fields.get(flag) === 'true';
+    if (Number(payload.earned_monthly_income) > Number(payload.gross_monthly_income)) {
+      result.textContent = 'Income from work cannot exceed total income.'; return;
+    }
+    const button = form.querySelector('button');
+    const controls = [...form.querySelectorAll('button,input,select'), ...descriptionForm.querySelectorAll('button,textarea,select')];
+    result.textContent = 'Checking your estimate…';
+    controls.forEach(c => c.disabled = true);
+    try {
+      const data = await post('/api/estimate/snap', payload);
+      if (typeof data.passes_income_screen !== 'boolean' || typeof data.reason !== 'string' || typeof data.net_monthly_income !== 'string') throw new Error('Unexpected estimate response.');
       const title = data.passes_income_screen ? 'Passes this income screen' : 'Falls outside this income screen';
       result.textContent = [title, data.reason, 'Estimated monthly net income: $' + data.net_monthly_income].join('\n');
-    } catch {
-      result.textContent = 'The estimate service is unavailable. Try again in a moment.';
-    } finally {
-      button.disabled = false;
-    }
+    } catch (error) { result.textContent = error.message; }
+    finally { controls.forEach(c => c.disabled = false); }
   });
 </script>
 </body>

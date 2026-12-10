@@ -7,3 +7,5 @@ uvicorn
 pytest
 jupyter
 anthropic
+
+httpx
