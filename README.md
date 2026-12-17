@@ -7,7 +7,7 @@ Louisiana benefits programs: SNAP, Medicaid and WIC. The app extracts household 
 from the description, asks for anything required that is missing, and pre-fills a form the
 user can review and correct.
 
-**Demo video:** _(link to be added)_
+**Demo video:** https://youtu.be/Bt3IO91sP6E
 
 > Classroom prototype. Results are estimates from models trained on synthetic data, not
 > official eligibility decisions. Do not enter real names, addresses or other sensitive
